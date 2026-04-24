@@ -893,6 +893,7 @@
     <div class="nav-links">
       <a href="#about">About</a>
       <a href="#projects">Featured Projects</a>
+      <a href="#work">Experience</a>
       <a href="#experience">Leadership & Volunteering</a>
       <a href="#contact" class="nav-contact">Let's Talk</a>
     </div>
@@ -905,6 +906,7 @@
   <div class="mobile-menu" id="mobileMenu">
     <a href="#about" onclick="toggleMenu()">About</a>
     <a href="#projects" onclick="toggleMenu()">Featured Projects</a>
+    <a href="#work" onclick="toggleMenu()">Experience</a>
     <a href="#experience" onclick="toggleMenu()">Leadership & Volunteering</a>
     <a href="#contact" onclick="toggleMenu()">Contact</a>
   </div>
@@ -1052,7 +1054,26 @@
     </div>
   </section>
 
-  <!-- Experience -->
+  <!-- Work Experience -->
+  <section id="work">
+    <div class="experience-section">
+      <div class="exp-header reveal">
+        <div class="section-label">Experience</div>
+        <h2 class="section-title">Where I'm<br>building today</h2>
+      </div>
+      <div class="timeline">
+        <div class="timeline-item">
+          <div class="timeline-dot"></div>
+          <div class="timeline-date">Mar 2026 — Present</div>
+          <div class="timeline-role">Product Design Specialist</div>
+          <div class="timeline-company">Wise Ligo · Belgium</div>
+          <div class="timeline-desc">Leading UI/UX design and frontend development for an iOS application. Translating product requirements into polished interfaces and shipping production-ready mobile experiences end to end.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leadership & Volunteering -->
   <section id="experience">
     <div class="experience-section">
       <div class="exp-header reveal">
@@ -1095,16 +1116,16 @@
       </div>
       <form class="contact-form reveal reveal-delay-1" onsubmit="handleSubmit(event)">
         <div class="form-group">
-          <input type="text" placeholder="Name" required>
+          <input type="text" name="name" placeholder="Name" required>
         </div>
         <div class="form-group">
-          <input type="email" placeholder="Email" required>
+          <input type="email" name="email" placeholder="Email" required>
         </div>
         <div class="form-group full">
-          <input type="text" placeholder="Subject">
+          <input type="text" name="subject" placeholder="Subject">
         </div>
         <div class="form-group full">
-          <textarea placeholder="Tell me about your project..."></textarea>
+          <textarea name="message" placeholder="Tell me about your project..."></textarea>
         </div>
         <div class="form-submit">
           <button type="submit" class="btn-submit">Send Message</button>
@@ -1324,17 +1345,45 @@
       heroContent.style.transform = `translate(${x}px, ${y}px)`;
     });
 
-    // Form
-    function handleSubmit(e) {
+    // Form — sends submissions to email via FormSubmit (AJAX)
+    async function handleSubmit(e) {
       e.preventDefault();
-      const btn = e.target.querySelector('.btn-submit');
-      btn.textContent = 'Message Sent ✓';
-      btn.style.background = 'linear-gradient(135deg, #10b981, #12d8fa)';
-      setTimeout(() => {
-        btn.textContent = 'Send Message';
-        btn.style.background = '';
-        e.target.reset();
-      }, 2500);
+      const form = e.target;
+      const btn = form.querySelector('.btn-submit');
+      const originalText = btn.textContent;
+      btn.textContent = 'Sending...';
+      btn.disabled = true;
+
+      const data = {
+        name: form.name.value,
+        email: form.email.value,
+        subject: form.subject.value || 'New message from portfolio',
+        message: form.message.value,
+        _subject: form.subject.value || 'New message from portfolio',
+        _template: 'table',
+        _captcha: 'false'
+      };
+
+      try {
+        const res = await fetch('https://formsubmit.co/ajax/nobinalif@gmail.com', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        if (!res.ok) throw new Error('Network error');
+        btn.textContent = 'Message Sent ✓';
+        btn.style.background = 'linear-gradient(135deg, #10b981, #12d8fa)';
+        form.reset();
+      } catch (err) {
+        btn.textContent = 'Failed — try again';
+        btn.style.background = 'linear-gradient(135deg, #ef4444, #f59e0b)';
+      } finally {
+        setTimeout(() => {
+          btn.textContent = originalText;
+          btn.style.background = '';
+          btn.disabled = false;
+        }, 2500);
+      }
     }
 
     // Smooth scroll offset for nav

@@ -1175,24 +1175,28 @@
       menu.classList.toggle('active');
     }
 
-    // Scroll reveal
+    // Scroll reveal — replays every time element enters viewport
     const reveals = document.querySelectorAll('.reveal, .timeline-item');
     const revealObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           entry.target.classList.add('visible');
+        } else {
+          entry.target.classList.remove('visible');
         }
       });
     }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
     reveals.forEach(el => revealObserver.observe(el));
 
-    // Skill bars animation
+    // Skill bars animation — resets when out of view so it replays
     const skillBars = document.querySelectorAll('.skill-bar');
     const skillObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
+        const bar = entry.target;
         if (entry.isIntersecting) {
-          const bar = entry.target;
           bar.style.width = bar.dataset.width + '%';
+        } else {
+          bar.style.width = '0';
         }
       });
     }, { threshold: 0.5 });
